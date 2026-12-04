@@ -34,6 +34,7 @@ Gateway. This client talks to the backend only through that gateway.
 7. [Performance](docs/performance.md): Lighthouse results and what was done for them.
 8. [Deployment](docs/deployment.md): the GitHub Actions pipeline to S3 and CloudFront, access through OIDC, variables.
 9. [Running without the backend](docs/mock-backend.md): a stand-in backend, `npm run dev:mock` and a Docker stack with nginx.
+10. [Containerization](CONTAINERIZATION.md): the Docker images and containers of the stand-in stack: base images, sizes before and after, limits, healthchecks, variables, metrics.
 
 Also: [credits](docs/credits.md) (fonts and images) and [to be done](docs/to-be-done.md).
 

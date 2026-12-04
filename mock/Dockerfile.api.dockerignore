@@ -1,0 +1,4 @@
+*
+!mock/media
+!mock/server/data
+!mock/server/server.mjs

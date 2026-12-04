@@ -13,7 +13,7 @@ the presigned photo storage as well. Nothing has to exist in LocalStack or Cogni
   `/cognito`, `/media` and the photo uploads from one address, <http://localhost:8088>; the second container is
   the stand-in backend. The page is built for exactly that address, so another name of the same server, such as
   `127.0.0.1:8088`, is redirected to it. `npm run mock:down` stops it. For another port, change the port mapping
-  in `docker-compose.mock.yml` and start with `MOCK_HOST=localhost:9000 npm run mock:up`.
+  in `docker-compose.yml` and start with `MOCK_HOST=localhost:9000 npm run mock:up`.
 
 `npm run mock:api` starts only the stand-in backend on port 3100.
 
