@@ -21,8 +21,11 @@ export const recordPlanting = (journalId: string, plantedOn: string) =>
     body: { planted_on: plantedOn },
   })
 
-export const listUpdates = (journalId: string, signal?: AbortSignal) =>
-  api.request<UpdateFeed>('GET', `/v1/journals/${journalId}/updates`, { signal })
+export const listUpdates = (journalId: string, cursor?: string, signal?: AbortSignal) =>
+  api.request<UpdateFeed>('GET', `/v1/journals/${journalId}/updates`, {
+    query: { cursor },
+    signal,
+  })
 
 export const submitUpdate = (journalId: string, body: SubmitUpdateRequest) =>
   api.request<PlantUpdate>('POST', `/v1/journals/${journalId}/updates`, { body })

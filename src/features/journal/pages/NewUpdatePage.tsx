@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/Button'
 import { useEntitlement } from '@/features/entitlement/api/use-entitlement'
 import { remaining, upgradeHint } from '@/features/entitlement/model/tiers'
 import { isAiQuotaExhausted } from '@/features/diagnosis/model/errors'
-import { useUpdates } from '../api/queries'
+import { useLoadUntil, useUpdates } from '../api/queries'
 import { useSubmitUpdateFlow, type SubmitStep } from '../api/submit-flow'
 import { formatDate, latestDateIso } from '../model/dates'
 import {
@@ -57,6 +57,7 @@ export function NewUpdatePage() {
   // The newest answer about watering; the form asks whether it still holds instead of starting from "today".
   const previousWateredOn =
     updates.data?.items.find((update) => update.last_watered_on !== null)?.last_watered_on ?? null
+  useLoadUntil(updates, previousWateredOn !== null)
   const {
     register,
     handleSubmit,

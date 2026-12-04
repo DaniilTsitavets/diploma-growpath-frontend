@@ -1,4 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseInfiniteQueryResult,
+} from '@tanstack/react-query'
+import { useEffect } from 'react'
 import type { PhotoKind } from '../model/types'
 import { getJournal, listJournals, listPhotos, listUpdates, recordPlanting } from './journal-api'
 import { uploadPhoto } from './photo-upload'
@@ -26,11 +33,31 @@ export function useJournal(journalId: string) {
   })
 }
 
+/** The update feed, newest first, one page at a time; `data.items` holds every page loaded so far. */
 export function useUpdates(journalId: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: journalKeys.updates(journalId),
-    queryFn: ({ signal }) => listUpdates(journalId, signal),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => listUpdates(journalId, pageParam, signal),
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+    select: (data) => ({ items: data.pages.flatMap((page) => page.items) }),
   })
+}
+
+/** Loads the following pages one after another until `found` is true or the feed ends. */
+export function useLoadUntil(
+  updates: Pick<
+    UseInfiniteQueryResult,
+    'hasNextPage' | 'isFetchingNextPage' | 'isPending' | 'isError' | 'fetchNextPage'
+  >,
+  found: boolean,
+) {
+  const { hasNextPage, isFetchingNextPage, isPending, isError, fetchNextPage } = updates
+  useEffect(() => {
+    if (!found && hasNextPage && !isFetchingNextPage && !isPending && !isError) {
+      void fetchNextPage()
+    }
+  }, [found, hasNextPage, isFetchingNextPage, isPending, isError, fetchNextPage])
 }
 
 export function usePhotos(updateId: string) {

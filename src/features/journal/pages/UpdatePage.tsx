@@ -7,7 +7,7 @@ import { EscalationPanel } from '@/features/escalation/ui/EscalationPanel'
 import { describeError } from '@/shared/api/messages'
 import { Button } from '@/shared/ui/Button'
 import { Skeleton } from '@/shared/ui/Skeleton'
-import { usePhotos, useUpdates } from '../api/queries'
+import { useLoadUntil, usePhotos, useUpdates } from '../api/queries'
 import { answerRows } from '../model/answers'
 import { formatDateTime } from '../model/dates'
 import { photoSlots, rootsSlot } from '../model/photo'
@@ -60,6 +60,8 @@ export function UpdatePage() {
   const { journalId = '', updateId = '' } = useParams()
   const updates = useUpdates(journalId)
   const update = updates.data?.items.find((item) => item.id === updateId)
+  // A link to an older update: the feed is read page by page until the update turns up.
+  useLoadUntil(updates, update !== undefined)
   const entitlement = useEntitlement()
 
   return (
@@ -82,7 +84,17 @@ export function UpdatePage() {
           <Button onClick={() => void updates.refetch()}>Try again</Button>
         </div>
       )}
-      {updates.data && !update && <p role="alert">We could not find this update.</p>}
+      {updates.data && !update && updates.hasNextPage && !updates.isFetchNextPageError && (
+        <div aria-busy="true">
+          <p className="visually-hidden" role="status">
+            Looking for the update
+          </p>
+          <Skeleton height="panel" />
+        </div>
+      )}
+      {updates.data && !update && !updates.hasNextPage && (
+        <p role="alert">We could not find this update.</p>
+      )}
       {update && (
         <>
           <p>Created {formatDateTime(update.created_at)}</p>

@@ -132,6 +132,42 @@ describe('UpdatePage', () => {
     expect(puts).toBe(1)
   })
 
+  it('finds an update that is on a later page of the feed', async () => {
+    const older = { ...update, id: 'u1', created_at: '2026-11-01T10:00:00Z' }
+    const cursors: (string | null)[] = []
+    server.use(
+      http.get(`${origin}/v1/journals/j1/updates`, ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor')
+        cursors.push(cursor)
+        return cursor
+          ? HttpResponse.json({ items: [older], next_cursor: null })
+          : HttpResponse.json({
+              items: [{ ...update, id: 'u9', created_at: '2026-11-19T10:00:00Z' }],
+              next_cursor: 'page-2',
+            })
+      }),
+      http.get(`${origin}/v1/updates/u1/photos`, () => HttpResponse.json({ photos: [] })),
+    )
+    renderPage()
+
+    expect(await screen.findByText('Poor, water drains slowly')).toBeInTheDocument()
+    expect(cursors).toEqual([null, 'page-2'])
+    expect(screen.queryByText('We could not find this update.')).not.toBeInTheDocument()
+  })
+
+  it('says the update is missing only after the last page', async () => {
+    server.use(
+      http.get(`${origin}/v1/journals/j1/updates`, ({ request }) =>
+        new URL(request.url).searchParams.get('cursor')
+          ? HttpResponse.json({ items: [], next_cursor: null })
+          : HttpResponse.json({ items: [{ ...update, id: 'u9' }], next_cursor: 'page-2' }),
+      ),
+    )
+    renderPage()
+
+    expect(await screen.findByText('We could not find this update.')).toBeInTheDocument()
+  })
+
   it('rejects an unsupported file without calling the backend', async () => {
     server.use(
       http.get(`${origin}/v1/journals/j1/updates`, () =>

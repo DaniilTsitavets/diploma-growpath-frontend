@@ -97,6 +97,15 @@ export function JournalPage() {
         {updates.data && updates.data.items.length > 0 && (
           <UpdateList journalId={journalId} updates={updates.data.items} />
         )}
+        {updates.hasNextPage && (
+          <Button
+            variant="secondary"
+            disabled={updates.isFetchingNextPage}
+            onClick={() => void updates.fetchNextPage()}
+          >
+            {updates.isFetchingNextPage ? 'Loading…' : 'Load earlier updates'}
+          </Button>
+        )}
       </section>
     </>
   )
